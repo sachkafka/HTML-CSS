@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>This House Doesn't Feel Like Home</title>
+
+  <!-- ฟอนต์สำหรับหัวเรื่องภาษาอังกฤษและ UI ภาษาไทย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- เชื่อมไฟล์ CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ตัวช่วยเปลี่ยนฉากแบบ Fade-to-Black -->
+  <div id="transition-overlay" class="transition-overlay" aria-hidden="true"></div>
+
+  <!-- =================================================
+       หน้าจอที่ 1: หน้าหลัก (MAIN MENU)
+       ================================================= -->
+  <main id="main-menu" class="screen screen--active" aria-label="หน้าหลักของเกม">
+    <!-- [ART TEAM ASSET] นำภาพปกเกมจริงมาใส่แทน div ด้านล่างนี้ -->
+    <div class="art-layer art-layer--cover" aria-hidden="true">
+      <div class="placeholder-window"></div>
+      <div class="art-badge">COVER ART PLACEHOLDER (16:9 / Fullscreen)</div>
+    </div>
+
+    <div class="menu-vignette" aria-hidden="true"></div>
+
+    <section class="menu-content">
+      <p class="game-tagline">INTERACTIVE STORY EXPERIENCE</p>
+      <h1 class="game-title">This House Doesn't<br />Feel Like Home</h1>
+
+      <nav class="menu-actions" aria-label="เมนูหลัก">
+        <button id="btn-start" class="btn btn--primary" type="button">
+          เข้าสู่เกม
+        </button>
+        <button id="btn-credits" class="btn btn--ghost" type="button">
+          ดูเครดิต
+        </button>
+      </nav>
+    </section>
+
+    <footer class="menu-footer">
+      <span>UX/UI Prototype</span>
+      <span>•</span>
+      <span>โครงการร่วมกับสายเด็ก</span>
+    </footer>
+  </main>
+
+  <!-- =================================================
+       หน้าจอที่ 2: หน้าหลักเกม (IN-GAME)
+       ================================================= -->
+  <section id="game-screen" class="screen" aria-label="หน้าจอเล่นเกม" hidden>
+    <!-- [ART TEAM ASSET] เปลี่ยนเป็น <img src="assets/scene-01.jpg"> ได้ทันที -->
+    <div class="art-layer art-layer--scene" aria-hidden="true">
+      <div class="art-badge">IN-GAME SCENE PLACEHOLDER (ภาพฉากจากทีมอาร์ต)</div>
+    </div>
+
+    <!-- แถบเครื่องมือด้านบน (HUD) -->
+    <header class="game-hud">
+      <!-- ปุ่มซ่อน UI มุมซ้ายบน เผื่อดูภาพอาร์ตเต็มจอ -->
+      <button
+        id="btn-toggle-ui"
+        class="hud-pill"
+        type="button"
+        aria-pressed="false"
+        title="ซ่อนหรือแสดง UI"
+      >
+        <span id="toggle-ui-label">ซ่อน UI</span>
+      </button>
+
+      <!-- ปุ่ม Pause มุมขวาบน (ออกแบบตาม Game UX) -->
+      <button
+        id="btn-pause"
+        class="pause-btn"
+        type="button"
+        aria-label="หยุดเกมชั่วคราว"
+        aria-haspopup="dialog"
+        aria-controls="pause-modal"
+      >
+        <span class="pause-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+        <span class="pause-tooltip">หยุดเกม (ESC)</span>
+      </button>
+    </header>
+
+    <!-- กล่องบทสนทนาตัวอย่าง (ไว้เช็กสัดส่วน UI ทับภาพอาร์ต) -->
+    <div id="dialogue-box" class="dialogue-box" role="button" tabindex="0" aria-label="คลิกเพื่ออ่านข้อความถัดไป">
+      <div id="dialogue-speaker" class="dialogue-speaker">ผู้บรรยาย</div>
+      <p id="dialogue-text" class="dialogue-text"></p>
+      <div id="dialogue-hint" class="dialogue-hint">คลิกหรือกด Space เพื่อไปต่อ ▸</div>
+    </div>
+  </section>
+
+  <!-- =================================================
+       หน้าต่าง PAUSE MENU (3 ตัวเลือกหลัก + หน้าย่อย)
+       ================================================= -->
+  <div
+    id="pause-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pause-title"
+    hidden
+  >
+    <div class="modal-card">
+      <!-- มุมมองที่ 1: เมนูหยุดเกมหลัก -->
+      <div id="pause-view-main" class="modal-view">
+        <p class="modal-eyebrow">PAUSED</p>
+        <h2 id="pause-title" class="modal-title">หยุดเกมชั่วคราว</h2>
+
+        <div class="modal-menu">
+          <button id="btn-resume" class="btn btn--primary btn--full" type="button">
+            เล่นต่อ
+          </button>
+          <button id="btn-open-settings" class="btn btn--secondary btn--full" type="button">
+            ตั้งค่า
+          </button>
+          <button id="btn-open-confirm" class="btn btn--danger-ghost btn--full" type="button">
+            กลับหน้าหลัก
+          </button>
+        </div>
+
+        <p class="modal-shortcut-hint">กดปุ่ม <kbd>ESC</kbd> เพื่อเล่นต่อ</p>
+      </div>
+
+      <!-- มุมมองที่ 2: ตั้งค่า (Settings) -->
+      <div id="pause-view-settings" class="modal-view" hidden>
+        <p class="modal-eyebrow">SETTINGS</p>
+        <h2 class="modal-title">ตั้งค่า</h2>
+
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-header">
+              <label for="slider-bgm">เสียงเพลงประกอบ (BGM)</label>
+              <span id="val-bgm" class="setting-value">70%</span>
+            </div>
+            <input id="slider-bgm" class="range-slider" type="range" min="0" max="100" value="70" />
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-header">
+              <label for="slider-sfx">เสียงเอฟเฟกต์ (SFX)</label>
+              <span id="val-sfx" class="setting-value">80%</span>
+            </div>
+            <input id="slider-sfx" class="range-slider" type="range" min="0" max="100" value="80" />
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-header">
+              <span>ความเร็วข้อความ</span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="ความเร็วข้อความ">
+              <button class="speed-btn" type="button" data-speed="slow">ช้า</button>
+              <button class="speed-btn is-active" type="button" data-speed="normal">ปกติ</button>
+              <button class="speed-btn" type="button" data-speed="fast">เร็ว</button>
+            </div>
+          </div>
+
+          <div class="setting-item setting-item--row">
+            <span>การแสดงผลเต็มหน้าจอ</span>
+            <button id="btn-fullscreen" class="btn btn--small" type="button">เปิดเต็มจอ</button>
+          </div>
+        </div>
+
+        <button id="btn-back-from-settings" class="btn btn--secondary btn--full" type="button">
+          ย้อนกลับ
+        </button>
+      </div>
+
+      <!-- มุมมองที่ 3: ยืนยันก่อนกลับหน้าหลัก -->
+      <div id="pause-view-confirm" class="modal-view" hidden>
+        <p class="modal-eyebrow">CONFIRM</p>
+        <h2 class="modal-title">กลับสู่หน้าหลัก?</h2>
+        <p class="modal-desc">
+          ความคืบหน้าที่ยังไม่ได้บันทึกในฉากปัจจุบันอาจหายไป คุณต้องการออกใช่หรือไม่
+        </p>
+
+        <div class="modal-actions-row">
+          <button id="btn-cancel-exit" class="btn btn--secondary" type="button">
+            ยกเลิก
+          </button>
+          <button id="btn-confirm-exit" class="btn btn--danger" type="button">
+            กลับหน้าหลัก
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================
+       หน้าต่างเครดิต (CREDITS MODAL)
+       ================================================= -->
+  <div
+    id="credits-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="credits-title"
+    hidden
+  >
+    <div class="modal-card modal-card--wide">
+      <p class="modal-eyebrow">CREDITS</p>
+      <h2 id="credits-title" class="modal-title">ทีมผู้พัฒนา</h2>
+
+      <dl class="credits-grid">
+        <div class="credit-row">
+          <dt>UX / UI Design</dt>
+          <dd>ระบุชื่อของคุณ</dd>
+        </div>
+        <div class="credit-row">
+          <dt>Art &amp; Illustration</dt>
+          <dd>ทีมอาร์ต (Art Team)</dd>
+        </div>
+        <div class="credit-row">
+          <dt>Story &amp; Narrative</dt>
+          <dd>ทีมเนื้อเรื่อง</dd>
+        </div>
+        <div class="credit-row">
+          <dt>Development</dt>
+          <dd>ทีมพัฒนาเว็บ</dd>
+        </div>
+        <div class="credit-row">
+          <dt>Special Thanks</dt>
+          <dd>โครงการสายเด็ก (Childline Thailand)</dd>
+        </div>
+      </dl>
+
+      <button id="btn-close-credits" class="btn btn--secondary btn--full" type="button">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- เชื่อมไฟล์ JavaScript -->
+  <script src="script.js" defer></script>
+</body>
+</html>
