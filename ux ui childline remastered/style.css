@@ -1,0 +1,734 @@
+/* =================================================
+   1. PALETTE & TYPOGRAPHY (โทนกระดาษสว่าง + หมึกถ่าน)
+   ================================================= */
+:root {
+  --paper: #f4f0e7;
+  --paper-veil: rgba(244, 240, 231, 0.93);
+  --paper-soft: rgba(244, 240, 231, 0.82);
+
+  --ink: #1e1d1a;
+  --ink-soft: #5c574e;
+  --ink-faint: rgba(30, 29, 26, 0.16);
+  --accent: #a64935; /* สีดินเผาหม่น ใช้เฉพาะจุดสำคัญ */
+
+  --font-en: "Newsreader", Georgia, serif;
+  --font-serif-th: "Noto Serif Thai", Georgia, serif;
+  --font-ui: "IBM Plex Sans Thai", -apple-system, sans-serif;
+
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =================================================
+   2. RESET & BASE
+   ================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+.dialogue-strip:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* =================================================
+   3. PAPER GRAIN & CINEMATIC VEIL TRANSITION
+   ================================================= */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.transition-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+
+.transition-veil.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* =================================================
+   4. SCREENS & ART STAGE
+   ================================================= */
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.art-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.sketch-art,
+.art-stage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* =================================================
+   5. MAIN MENU (Asymmetric Editorial Layout)
+   ================================================= */
+.editorial-frame {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    max(36px, env(safe-area-inset-top))
+    clamp(28px, 7vw, 96px)
+    max(30px, env(safe-area-inset-bottom));
+  /* ไล่สีกระดาษอ่อนฝั่งซ้ายให้อ่านชื่อเกมชัดแม้ทีมอาร์ตส่งภาพลายละเอียดเยอะ */
+  background: linear-gradient(
+    90deg,
+    rgba(244, 240, 231, 0.88) 0%,
+    rgba(244, 240, 231, 0.45) 42%,
+    rgba(244, 240, 231, 0) 72%
+  );
+}
+
+.title-block {
+  margin: auto 0;
+  max-width: 520px;
+}
+
+.game-title {
+  font-family: var(--font-en);
+  font-weight: 300;
+  font-size: clamp(2.8rem, 6.4vw, 5.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: clamp(32px, 5vh, 52px);
+}
+
+.game-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.colophon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.colophon-sep {
+  opacity: 0.4;
+}
+
+/* =================================================
+   6. FRAMELESS INK LINKS (ปุ่มตัวอักษรไร้กรอบ)
+   ================================================= */
+.ink-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-family: var(--font-serif-th);
+  font-size: 1.12rem;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  transition: color 0.3s ease, transform 0.35s var(--ease-cinema), opacity 0.3s ease;
+}
+
+.ink-link--primary {
+  font-size: 1.24rem;
+}
+
+.ink-link--large {
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+  padding: 8px 0;
+}
+
+.ink-link--muted {
+  color: var(--ink-soft);
+}
+
+.ink-link--accent {
+  color: var(--accent);
+}
+
+.ink-link--back {
+  margin-top: 32px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* ขีดเส้นหมึกด้านหน้าจะยาวออกเวลาชี้ */
+.ink-dash {
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transition: width 0.35s var(--ease-cinema), opacity 0.3s ease, background-color 0.3s ease;
+}
+
+.ink-link:hover,
+.ink-link:focus-visible {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+.ink-link:hover .ink-dash,
+.ink-link:focus-visible .ink-dash {
+  width: 30px;
+  opacity: 1;
+}
+
+.ink-link--back:hover {
+  transform: translateX(-4px);
+}
+
+/* =================================================
+   7. IN-GAME HUD & PAUSE MARK (มุมขวาบน)
+   ================================================= */
+.game-hud {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding:
+    max(22px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    12px
+    max(24px, env(safe-area-inset-left));
+}
+
+.quiet-control {
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 300;
+  color: var(--ink-soft);
+  background: rgba(244, 240, 231, 0.55);
+  transition: color 0.25s ease, opacity 0.3s ease, background-color 0.25s ease;
+}
+
+.quiet-control:hover {
+  color: var(--ink);
+  background: rgba(244, 240, 231, 0.88);
+}
+
+/* ปุ่ม Pause สไตล์ลายเส้น: พื้นที่แตะ 48x48px, ไม่มีกรอบเหลี่ยมทึบ, มีรัศมีกระดาษอ่อน ๆ กันกลืนกับภาพ */
+.pause-mark {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 240, 231, 0.78) 45%, rgba(244, 240, 231, 0) 100%);
+  transition: transform 0.3s var(--ease-cinema), opacity 0.3s ease;
+}
+
+.pause-svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease, transform 0.3s var(--ease-cinema);
+}
+
+.pause-mark:hover .pause-svg,
+.pause-mark:focus-visible .pause-svg {
+  stroke: var(--accent);
+  transform: scale(1.08);
+}
+
+.pause-mark:active {
+  transform: scale(0.93);
+}
+
+.pause-hint {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-cinema);
+}
+
+.pause-mark:hover .pause-hint,
+.pause-mark:focus-visible .pause-hint {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* =================================================
+   8. DIALOGUE STRIP (สไตล์ซับไตเติลหนัง / หน้าหนังสือ)
+   ================================================= */
+.dialogue-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding:
+    48px
+    clamp(24px, 7vw, 96px)
+    max(28px, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    180deg,
+    rgba(244, 240, 231, 0) 0%,
+    rgba(244, 240, 231, 0.84) 36%,
+    rgba(244, 240, 231, 0.96) 100%
+  );
+  cursor: pointer;
+  transition: opacity 0.4s ease, transform 0.45s var(--ease-cinema);
+}
+
+.dialogue-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink-faint);
+}
+
+.dialogue-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.dialogue-speaker {
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.dialogue-count {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.dialogue-text {
+  font-family: var(--font-serif-th);
+  font-size: clamp(1rem, 1.9vw, 1.16rem);
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink);
+  min-height: 3.6em;
+}
+
+.dialogue-cue {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.cue-line {
+  width: 22px;
+  height: 1px;
+  background: var(--ink-soft);
+  opacity: 0.4;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+/* โหมดซ่อนข้อความดูภาพทีมอาร์ตเต็มจอ */
+#game-screen.ui-hidden .dialogue-strip,
+#game-screen.ui-hidden .pause-mark {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+#game-screen.ui-hidden .quiet-control {
+  opacity: 0.45;
+}
+
+#game-screen.ui-hidden .quiet-control:hover {
+  opacity: 1;
+}
+
+/* =================================================
+   9. FULL-SCREEN PAPER VEIL OVERLAYS (PAUSE & CREDITS)
+   ================================================= */
+.veil-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 8vw, 110px);
+  background: var(--paper-veil);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.38s ease, visibility 0.38s ease;
+  overflow-y: auto;
+}
+
+.veil-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.veil-layout {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(20px, 3vw, 36px);
+  width: min(440px, 100%);
+  transform: translateY(12px);
+  transition: transform 0.45s var(--ease-cinema);
+}
+
+.veil-layout--credits {
+  width: min(520px, 100%);
+}
+
+.veil-overlay.is-open .veil-layout {
+  transform: translateY(0);
+}
+
+/* เส้นตั้งบาง ๆ ด้านซ้ายสไตล์หนังสือ/งานพิมพ์ */
+.veil-rule {
+  width: 1px;
+  background: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+.veil-panel {
+  display: none;
+  flex: 1;
+  padding: 6px 0;
+}
+
+.veil-panel.is-visible {
+  display: block;
+  animation: panelFade 0.35s var(--ease-cinema);
+}
+
+.veil-title {
+  font-family: var(--font-serif-th);
+  font-size: clamp(1.5rem, 3vw, 1.95rem);
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 28px;
+}
+
+.veil-copy {
+  font-size: 0.94rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+}
+
+.veil-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.veil-footnote {
+  margin-top: 34px;
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* =================================================
+   10. MINIMAL HAIRLINE SETTINGS & CREDITS
+   ================================================= */
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.setting-row--inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.94rem;
+  padding-top: 4px;
+}
+
+.setting-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.92rem;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.setting-num {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+/* สไลเดอร์เส้นบาง 1px + จุดหมึกเล็ก ๆ ไม่ใช้สีฟ้ามาตรฐานเบราว์เซอร์ */
+.hairline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1px;
+  background: rgba(30, 29, 26, 0.25);
+  outline: none;
+  cursor: pointer;
+}
+
+.hairline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hairline-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.hairline-slider:hover::-webkit-slider-thumb {
+  background: var(--accent);
+  transform: scale(1.25);
+}
+
+.text-choices {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text-choice {
+  position: relative;
+  padding: 4px 0;
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+  transition: color 0.25s ease;
+}
+
+.text-choice:hover {
+  color: var(--ink);
+}
+
+.text-choice.is-active {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.text-choice.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accent);
+}
+
+.choice-sep {
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+}
+
+.inline-toggle {
+  font-size: 0.9rem;
+  color: var(--ink);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--ink-faint);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.inline-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.inline-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-bottom: none;
+}
+
+/* รายชื่อเครดิตสไตล์ท้ายหนังสือ */
+.credits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.credit-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-faint);
+  font-size: 0.92rem;
+}
+
+.credit-item dt {
+  color: var(--ink-soft);
+  font-weight: 300;
+}
+
+.credit-item dd {
+  font-family: var(--font-serif-th);
+  text-align: right;
+  color: var(--ink);
+}
+
+/* =================================================
+   11. KEYFRAMES & MOBILE
+   ================================================= */
+@keyframes panelFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes breathe {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scaleX(0.8);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scaleX(1.15);
+  }
+}
+
+@media (max-width: 640px) {
+  .editorial-frame {
+    background: linear-gradient(
+      180deg,
+      rgba(244, 240, 231, 0.22) 0%,
+      rgba(244, 240, 231, 0.74) 55%,
+      rgba(244, 240, 231, 0.94) 100%
+    );
+  }
+
+  .title-block {
+    margin: auto 0 28px;
+  }
+
+  .pause-hint,
+  .veil-footnote {
+    display: none;
+  }
+
+  .credit-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .credit-item dd {
+    text-align: left;
+  }
+}

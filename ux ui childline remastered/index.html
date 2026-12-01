@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>อยากกลับบ้าน</title>
+
+  <!-- ฟอนต์สายสิ่งพิมพ์และหนังอินดี้: Newsreader (อังกฤษ) + Noto Serif Thai + IBM Plex Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Noto+Serif+Thai:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SVG Filter สำหรับทำให้ลายเส้นมีความสั่นเบา ๆ เหมือนวาดด้วยดินสอ/ปากกาหมึกซึม -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="hand-drawn" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- พื้นผิวกระดาษ + เกรนฟิล์มจาง ๆ ทับทั้งจอ -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- ม่านเปลี่ยนฉากแบบซอฟต์โทนกระดาษสว่าง -->
+  <div id="transition-veil" class="transition-veil" aria-hidden="true"></div>
+
+  <!-- =================================================
+       หน้าหลัก (MAIN MENU)
+       ================================================= -->
+  <main id="main-menu" class="screen is-active" aria-label="หน้าหลักของเกม">
+    <!-- [ART TEAM ASSET] เมื่อได้ภาพปกจากทีมอาร์ต ให้ลบ <svg> ด้านในแล้วแทนด้วย <img src="assets/cover.jpg" alt="" /> -->
+    <div class="art-stage art-stage--cover" aria-hidden="true">
+      <svg
+        class="sketch-art"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- แสงแดดบ่ายอ่อน ๆ ทาบบนพื้นกระดาษ -->
+        <ellipse cx="1020" cy="360" rx="420" ry="320" fill="#EAE0CE" opacity="0.72" />
+        <circle cx="1090" cy="270" r="140" fill="#E8D1B5" opacity="0.45" />
+
+        <!-- ภาพสเก็ตช์ลายเส้นสไตล์สมุดภาพ (Rough Storyboard) -->
+        <g filter="url(#hand-drawn)" fill="none" stroke="#23211E" stroke-linecap="round" stroke-linejoin="round">
+          <!-- เส้นขอบฟ้า / พื้นดิน -->
+          <path d="M 140 695 Q 520 688 940 694 T 1360 690" stroke-width="1.3" opacity="0.45" />
+
+          <!-- โครงบ้านลายเส้นบางแบบวาดมือ วางค่อนไปทางขวาให้ฝั่งซ้ายโล่งแบบหนังอินดี้ -->
+          <g transform="translate(760, 210)">
+            <!-- หลังคา -->
+            <path d="M -25 225 L 225 48 L 478 228" stroke-width="2.1" />
+            <path d="M 10 202 L 225 56 L 442 204" stroke-width="0.9" opacity="0.35" />
+
+            <!-- ปล่องไฟเล็ก ๆ -->
+            <path d="M 338 128 L 338 72 L 378 72 L 378 156" stroke-width="1.6" />
+
+            <!-- ตัวบ้าน -->
+            <path d="M 28 205 L 32 485" stroke-width="1.8" />
+            <path d="M 424 205 L 420 485" stroke-width="1.8" />
+
+            <!-- ประตูแง้มเบา ๆ มีแสงอุ่นลอดออกมา -->
+            <path d="M 185 485 L 185 335 L 265 335 L 265 485" stroke-width="1.7" />
+            <polygon points="185,335 232,348 232,485 185,485" fill="#E4C6A4" stroke="none" opacity="0.55" />
+            <path d="M 185 335 L 232 348 L 232 485" stroke-width="1.3" />
+            <circle cx="222" cy="418" r="2.5" fill="#23211E" />
+
+            <!-- หน้าต่างชั้นบน -->
+            <rect x="198" y="168" width="54" height="62" stroke-width="1.5" />
+            <path d="M 225 168 L 225 230 M 198 199 L 252 199" stroke-width="1.1" opacity="0.7" />
+
+            <!-- เส้นแรเงาขีดดินสอจาง ๆ ใต้ชายคา -->
+            <path
+              d="M 45 215 L 40 238 M 62 215 L 58 235 M 80 215 L 77 232 M 385 215 L 389 236 M 404 215 L 407 238"
+              stroke-width="0.9"
+              opacity="0.32"
+            />
+          </g>
+
+          <!-- กิ่งไม้บาง ๆ ยื่นเข้ามาจากมุมขวาบน -->
+          <path d="M 1440 85 Q 1340 130 1265 165 M 1355 122 Q 1320 95 1295 82 M 1310 144 Q 1280 175 1260 198" stroke-width="1.3" opacity="0.5" />
+          <!-- เส้นนกหรือใบไม้ร่วง 2-3 จุด -->
+          <path d="M 670 250 Q 678 243 686 251 Q 694 244 702 252" stroke-width="1.2" opacity="0.55" />
+          <path d="M 625 282 Q 631 277 637 283 Q 643 278 649 284" stroke-width="1" opacity="0.4" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- กรอบพื้นที่แบบโปสเตอร์หนัง / หนังสือภาพ (วางองค์ประกอบไม่สมมาตร) -->
+    <div class="editorial-frame">
+      <div class="title-block">
+        <h1 class="game-title">
+          เบ้อยากกลับบ้าน
+        </h1>
+
+        <nav class="menu-nav" aria-label="เมนูหลัก">
+          <button id="btn-start" class="ink-link ink-link--primary" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>เข้าสู่เกม</span>
+          </button>
+          <button id="btn-credits" class="ink-link" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>เครดิต</span>
+          </button>
+        </nav>
+      </div>
+
+      <footer class="colophon">
+        <span>มูลนิธิสายเด็ก 1387</span>
+        <span class="colophon-sep">/</span>
+        <span>2026</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- =================================================
+       หน้าหลักเกม (IN-GAME)
+       ================================================= -->
+  <section id="game-screen" class="screen" aria-label="หน้าจอเล่นเกม" aria-hidden="true">
+    <!-- [ART TEAM ASSET] เมื่อได้ภาพฉากจริง ให้ลบ <svg> ด้านในแล้วแทนด้วย <img src="assets/scene-01.jpg" alt="" /> -->
+    <div id="scene-stage" class="art-stage art-stage--scene">
+      <svg
+        class="sketch-art"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- แสงแดดส่องผ่านหน้าต่างลงบนพื้นห้องสีสว่าง -->
+        <polygon points="820,140 1110,140 830,840 430,840" fill="#EADBC4" opacity="0.52" />
+
+        <g filter="url(#hand-drawn)" fill="none" stroke="#24221F" stroke-linecap="round" stroke-linejoin="round">
+          <!-- มุมผนังห้องโถงเรียบ ๆ -->
+          <path d="M 320 0 L 320 620 L 0 790" stroke-width="1.4" opacity="0.42" />
+          <path d="M 320 620 L 1440 620" stroke-width="1.3" opacity="0.42" />
+
+          <!-- หน้าต่างฝั่งขวา -->
+          <rect x="835" y="145" width="265" height="340" stroke-width="1.8" />
+          <path d="M 968 145 L 968 485 M 835 305 L 1100 305" stroke-width="1.2" opacity="0.65" />
+          <!-- ผ้าม่านลายเส้นเบา -->
+          <path d="M 835 145 Q 875 265 855 380 T 870 505" stroke-width="1.2" opacity="0.5" />
+
+          <!-- เก้าอี้ไม้ตัวเดียวกลางแสงแดด -->
+          <g transform="translate(560, 445)">
+            <path d="M 22 0 L 22 185 M 22 10 L 98 10 M 22 54 L 98 54" stroke-width="1.8" />
+            <path d="M 98 0 L 98 110" stroke-width="1.7" />
+            <path d="M 18 110 L 122 110 L 106 122 L 10 122 Z" stroke-width="1.7" />
+            <path d="M 112 118 L 116 196 M 98 122 L 100 185 M 32 122 L 32 196" stroke-width="1.6" />
+          </g>
+
+          <!-- เส้นเงาขีดดินสอใต้เก้าอี้ -->
+          <path d="M 520 644 Q 605 648 690 642" stroke-width="1.1" opacity="0.35" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- แถบ HUD มินิมอล -->
+    <header class="game-hud">
+      <button
+        id="btn-toggle-ui"
+        class="quiet-control"
+        type="button"
+        aria-pressed="false"
+      >
+        <span id="toggle-ui-label">ซ่อนข้อความ</span>
+      </button>
+
+      <!-- ปุ่ม Pause มุมขวาบน: พื้นที่แตะ 48x48px, เส้นหมึกคมชัดบนพื้นสว่างและมีรัศมีจาง ๆ รองรับภาพเข้ม -->
+      <button
+        id="btn-pause"
+        class="pause-mark"
+        type="button"
+        aria-label="หยุดเกมชั่วคราว"
+        aria-haspopup="dialog"
+        aria-controls="pause-overlay"
+      >
+        <svg class="pause-svg" viewBox="0 0 28 28" aria-hidden="true">
+          <g filter="url(#hand-drawn)">
+            <line x1="10" y1="6.5" x2="10" y2="21.5" />
+            <line x1="18" y1="6.5" x2="18" y2="21.5" />
+          </g>
+        </svg>
+        <span class="pause-hint">หยุด</span>
+      </button>
+    </header>
+
+    <!-- แถบเนื้อเรื่องสไตล์ซับไตเติลหนัง / สมุดภาพ (คลิกเพื่อไปต่อ) -->
+    <div
+      id="dialogue-strip"
+      class="dialogue-strip"
+      role="button"
+      tabindex="0"
+      aria-label="แตะเพื่ออ่านข้อความถัดไป"
+    >
+      <div class="dialogue-inner">
+        <div class="dialogue-meta">
+          <span id="dialogue-speaker" class="dialogue-speaker"></span>
+          <span id="dialogue-count" class="dialogue-count"></span>
+        </div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <div class="dialogue-cue" aria-hidden="true">
+          <span class="cue-line"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================
+       ม่าน PAUSE OVERLAY (3 เมนูหลัก: เล่นต่อ / ตั้งค่า / กลับหน้าหลัก)
+       ================================================= -->
+  <div
+    id="pause-overlay"
+    class="veil-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pause-heading"
+    aria-hidden="true"
+  >
+    <div class="veil-layout">
+      <!-- เส้นตั้งวาดมือคั่นองค์ประกอบ -->
+      <div class="veil-rule" aria-hidden="true"></div>
+
+      <!-- 1. เมนูหยุดเกมหลัก -->
+      <div id="pause-view-main" class="veil-panel is-visible">
+        <h2 id="pause-heading" class="veil-title">พักสักครู่</h2>
+
+        <nav class="veil-nav" aria-label="เมนูหยุดเกม">
+          <button id="btn-resume" class="ink-link ink-link--large" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>เล่นต่อ</span>
+          </button>
+          <button id="btn-open-settings" class="ink-link ink-link--large" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>ตั้งค่า</span>
+          </button>
+          <button id="btn-open-confirm" class="ink-link ink-link--large ink-link--muted" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>กลับหน้าหลัก</span>
+          </button>
+        </nav>
+
+        <p class="veil-footnote">กด ESC เพื่อกลับเข้าสู่ฉาก</p>
+      </div>
+
+      <!-- 2. หน้าตั้งค่า -->
+      <div id="pause-view-settings" class="veil-panel">
+        <h2 class="veil-title">ตั้งค่า</h2>
+
+        <div class="settings-stack">
+          <div class="setting-row">
+            <div class="setting-label">
+              <label for="slider-bgm">เสียงดนตรี (BGM)</label>
+              <span id="val-bgm" class="setting-num">70</span>
+            </div>
+            <input id="slider-bgm" class="hairline-slider" type="range" min="0" max="100" value="70" />
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <label for="slider-sfx">เสียงประกอบ (SFX)</label>
+              <span id="val-sfx" class="setting-num">80</span>
+            </div>
+            <input id="slider-sfx" class="hairline-slider" type="range" min="0" max="100" value="80" />
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <span>ความเร็วของข้อความ (Text Speed)</span>
+            </div>
+            <div class="text-choices" role="group" aria-label="ความเร็วข้อความ">
+              <button class="text-choice" type="button" data-speed="slow">ช้า</button>
+              <span class="choice-sep" aria-hidden="true">/</span>
+              <button class="text-choice is-active" type="button" data-speed="normal">ปกติ</button>
+              <span class="choice-sep" aria-hidden="true">/</span>
+              <button class="text-choice" type="button" data-speed="fast">เร็ว</button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row--inline">
+            <span>เต็มหน้าจอ (FULLSCREEN)</span>
+            <button id="btn-fullscreen" class="inline-toggle" type="button">เปิด</button>
+          </div>
+        </div>
+
+        <button id="btn-back-from-settings" class="ink-link ink-link--back" type="button">
+          <span>← ย้อนกลับ</span>
+        </button>
+      </div>
+
+      <!-- 3. ยืนยันก่อนกลับหน้าหลัก -->
+      <div id="pause-view-confirm" class="veil-panel">
+        <h2 class="veil-title">กลับไปหน้าแรก?</h2>
+        <p class="veil-copy">ความคืบหน้าในฉากนี้จะเริ่มต้นใหม่เมื่อเข้ามาอีกครั้ง</p>
+
+        <div class="confirm-actions">
+          <button id="btn-cancel-exit" class="ink-link" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>อยู่ต่อ</span>
+          </button>
+          <button id="btn-confirm-exit" class="ink-link ink-link--accent" type="button">
+            <span class="ink-dash" aria-hidden="true"></span>
+            <span>กลับหน้าหลัก</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================
+       ม่าน CREDITS (สไตล์ท้ายเครดิตหนัง / ปกในหนังสือ)
+       ================================================= -->
+  <div
+    id="credits-overlay"
+    class="veil-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="credits-heading"
+    aria-hidden="true"
+  >
+    <div class="veil-layout veil-layout--credits">
+      <div class="veil-rule" aria-hidden="true"></div>
+
+      <div class="veil-panel is-visible">
+        <h2 id="credits-heading" class="veil-title">เครดิต</h2>
+
+        <dl class="credits-list">
+          <div class="credit-item">
+            <dt>ออกแบบประสบการณ์และหน้าจอ</dt>
+            <dd>ระบุชื่อของคุณ</dd>
+          </div>
+          <div class="credit-item">
+            <dt>ภาพประกอบและลายเส้น</dt>
+            <dd>ทีมอาร์ต</dd>
+          </div>
+          <div class="credit-item">
+            <dt>บทและเรื่องเล่า</dt>
+            <dd>ทีมเนื้อเรื่อง</dd>
+          </div>
+          <div class="credit-item">
+            <dt>พัฒนาเว็บไซต์</dt>
+            <dd>ทีมพัฒนา</dd>
+          </div>
+          <div class="credit-item">
+            <dt>ร่วมกับ</dt>
+            <dd>มูลนิธิสายเด็ก 1387</dd>
+          </div>
+        </dl>
+
+        <button id="btn-close-credits" class="ink-link ink-link--back" type="button">
+          <span>← ปิด</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
